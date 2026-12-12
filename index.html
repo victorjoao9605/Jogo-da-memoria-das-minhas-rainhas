@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jogo da Memória - Rainha</title>
+<style>
+*{padding:0;margin:0;box-sizing:border-box}
+body{background:#101216;color:#fff;font-family:Arial;display:flex;flex-direction:column;align-items:center;min-height:100vh;padding-top:20px}
+h1{color:#d4af37;margin-bottom:10px;text-align:center}
+#info{margin-bottom:20px}
+.memory-game{width:640px;height:640px;margin:auto;display:flex;flex-wrap:wrap;perspective:1000px}
+.memory-card{width:calc(25% - 10px);height:calc(25% - 10px);margin:5px;position:relative;transform:scale(1);transform-style:preserve-3d;transition:transform .5s;cursor:pointer}
+.memory-card:active{transform:scale(.97);transition:transform .2s}
+.memory-card.flip{transform:rotateY(180deg)}
+.front-face,.back-face{width:100%;height:100%;position:absolute;border-radius:12px;backface-visibility:hidden;display:flex;align-items:center;justify-content:center;font-size:48px;color:#d4af37}
+.back-face{background:#242831}
+.front-face{background:#eee;transform:rotateY(180deg);padding:0;overflow:hidden}
+.front-face img{width:100%;height:100%;object-fit:cover}
+button{margin:25px;padding:12px 22px;border:0;border-radius:7px;background:#d4af37;color:#111;font-weight:bold;cursor:pointer}
+@media(max-width:600px){.memory-game{width:340px;height:340px}}
+</style>
+</head>
+<body>
+<h1>Jogo da Memória - Rainha</h1>
+<div id="info">Tentativas: <b id="tentativas">0</b></div>
+<section class="memory-game">
+<div class="memory-card" data-framework="rainha1"><div class="front-face"><img src="rainha.jpg" alt="Rainha 1"></div><div class="back-face">?</div></div>
+<div class="memory-card" data-framework="rainha1"><div class="front-face"><img src="rainha.jpg" alt="Rainha 1"></div><div class="back-face">?</div></div>
+
+<div class="memory-card" data-framework="rainha2"><div class="front-face"><img src="rainha2.jpg" alt="Rainha 2"></div><div class="back-face">?</div></div>
+<div class="memory-card" data-framework="rainha2"><div class="front-face"><img src="rainha2.jpg" alt="Rainha 2"></div><div class="back-face">?</div></div>
+
+<div class="memory-card" data-framework="rainha3"><div class="front-face"><img src="rainha3.jpg" alt="Rainha 3"></div><div class="back-face">?</div></div>
+<div class="memory-card" data-framework="rainha3"><div class="front-face"><img src="rainha3.jpg" alt="Rainha 3"></div><div class="back-face">?</div></div>
+
+<div class="memory-card" data-framework="rainha4"><div class="front-face"><img src="rainha4.jpg" alt="Rainha 4"></div><div class="back-face">?</div></div>
+<div class="memory-card" data-framework="rainha4"><div class="front-face"><img src="rainha4.jpg" alt="Rainha 4"></div><div class="back-face">?</div></div>
+
+<div class="memory-card" data-framework="rainha5"><div class="front-face"><img src="rainha5.jpg" alt="Rainha 5"></div><div class="back-face">?</div></div>
+<div class="memory-card" data-framework="rainha5"><div class="front-face"><img src="rainha5.jpg" alt="Rainha 5"></div><div class="back-face">?</div></div>
+
+<div class="memory-card" data-framework="rainha6"><div class="front-face"><img src="rainha6.jpg" alt="Rainha 6"></div><div class="back-face">?</div></div>
+<div class="memory-card" data-framework="rainha6"><div class="front-face"><img src="rainha6.jpg" alt="Rainha 6"></div><div class="back-face">?</div></div>
+
+<div class="memory-card" data-framework="rainha7"><div class="front-face"><img src="rainha7.jpg" alt="Rainha 7"></div><div class="back-face">?</div></div>
+<div class="memory-card" data-framework="rainha7"><div class="front-face"><img src="rainha7.jpg" alt="Rainha 7"></div><div class="back-face">?</div></div>
+
+<div class="memory-card" data-framework="rainha8"><div class="front-face"><img src="rainha8.jpg" alt="Rainha 8"></div><div class="back-face">?</div></div>
+<div class="memory-card" data-framework="rainha8"><div class="front-face"><img src="rainha8.jpg" alt="Rainha 8"></div><div class="back-face">?</div></div>
+</section>
+<button onclick="location.reload()">Reiniciar jogo</button>
+<script>
+const cards=document.querySelectorAll('.memory-card');
+let hasFlippedCard=false,lockBoard=false,firstCard,secondCard,tentativas=0,encontradas=0;
+function flipCard(){
+ if(lockBoard)return;
+ if(this===firstCard)return;
+ this.classList.add('flip');
+ if(!hasFlippedCard){hasFlippedCard=true;firstCard=this;return;}
+ secondCard=this;
+ tentativas++;
+ document.querySelector("#tentativas").textContent=tentativas;
+ checkForMatch();
+}
+function checkForMatch(){
+ let isMatch=firstCard.dataset.framework===secondCard.dataset.framework;
+ isMatch?disableCards():unflipCards();
+}
+function disableCards(){
+ firstCard.removeEventListener('click',flipCard);
+ secondCard.removeEventListener('click',flipCard);
+ encontradas+=2;
+ resetBoard();
+ if(encontradas===cards.length){setTimeout(()=>alert("Parabens! Voce encontrou todos os pares."),300);}
+}
+function unflipCards(){
+ lockBoard=true;
+ setTimeout(()=>{firstCard.classList.remove('flip');secondCard.classList.remove('flip');resetBoard();},900);
+}
+function resetBoard(){[hasFlippedCard,lockBoard]=[false,false];[firstCard,secondCard]=[null,null];}
+(function shuffle(){cards.forEach(card=>{let randomPos=Math.floor(Math.random()*16);card.style.order=randomPos;});})();
+cards.forEach(card=>card.addEventListener('click',flipCard));
+</script>
+</body>
+</html>
